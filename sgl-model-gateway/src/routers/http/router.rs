@@ -12,6 +12,7 @@ use reqwest::Client;
 use tracing::{debug, error};
 
 use crate::{
+    extended_chat::ExtendedChatCompletionRequest,
     app_context::AppContext,
     config::types::RetryConfig,
     core::{
@@ -25,7 +26,6 @@ use crate::{
     },
     policies::{PolicyRegistry, SelectWorkerInfo},
     protocols::{
-        chat::ChatCompletionRequest,
         classify::ClassifyRequest,
         common::GenerationRequest,
         completion::CompletionRequest,
@@ -759,7 +759,7 @@ impl RouterTrait for Router {
     async fn route_chat(
         &self,
         headers: Option<&HeaderMap>,
-        body: &ChatCompletionRequest,
+        body: &ExtendedChatCompletionRequest,
         model_id: Option<&str>,
     ) -> Response {
         self.route_typed_request(headers, body, "/v1/chat/completions", model_id)

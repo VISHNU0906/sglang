@@ -27,6 +27,7 @@ use super::{
     pd_types::api_path,
 };
 use crate::{
+    extended_chat::ExtendedChatCompletionRequest,
     config::types::RetryConfig,
     core::{
         is_retryable_status, HashRing, RetryExecutor, Worker, WorkerLoadGuard, WorkerRegistry,
@@ -1698,7 +1699,7 @@ impl RouterTrait for PDRouter {
     async fn route_chat(
         &self,
         headers: Option<&HeaderMap>,
-        body: &ChatCompletionRequest,
+        body: &ExtendedChatCompletionRequest,
         model_id: Option<&str>,
     ) -> Response {
         let is_stream = body.stream;

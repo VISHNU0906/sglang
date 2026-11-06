@@ -18,6 +18,7 @@ use axum::{
 };
 use data_connector::{ResponseId, StoredResponse};
 use serde_json::json;
+use smg::extended_chat::ExtendedChatCompletionRequest;
 use smg::{
     config::{ConfigError, HistoryBackend, OracleConfig, RouterConfig, RoutingMode},
     protocols::{
@@ -666,7 +667,7 @@ async fn test_openai_router_chat_completion_with_mock() {
     chat_request.temperature = Some(0.7);
 
     // Route the request
-    let response = router.route_chat(None, &chat_request, None).await;
+    let response = router.route_chat(None, &ExtendedChatCompletionRequest::from(chat_request.clone()), None).await;
 
     // Should get a successful response from mock server
     assert_eq!(response.status(), StatusCode::OK);
@@ -705,7 +706,7 @@ async fn test_openai_e2e_with_server() {
                     let body_bytes = axum::body::to_bytes(body, usize::MAX).await.unwrap();
                     let body_str = String::from_utf8(body_bytes.to_vec()).unwrap();
 
-                    let chat_request: ChatCompletionRequest =
+                    let chat_request: ExtendedChatCompletionRequest =
                         serde_json::from_str(&body_str).unwrap();
 
                     router
@@ -769,7 +770,7 @@ async fn test_openai_router_chat_streaming_with_mock() {
     });
     let chat_request: ChatCompletionRequest = serde_json::from_value(val).unwrap();
 
-    let response = router.route_chat(None, &chat_request, None).await;
+    let response = router.route_chat(None, &ExtendedChatCompletionRequest::from(chat_request.clone()), None).await;
     assert_eq!(response.status(), StatusCode::OK);
 
     // Should be SSE
@@ -806,7 +807,7 @@ async fn test_openai_router_circuit_breaker() {
 
     // First few requests should fail and record failures
     for _ in 0..3 {
-        let response = router.route_chat(None, &chat_request, None).await;
+        let response = router.route_chat(None, &ExtendedChatCompletionRequest::from(chat_request.clone()), None).await;
         // Should get either an error or circuit breaker response
         assert!(
             response.status() == StatusCode::INTERNAL_SERVER_ERROR
